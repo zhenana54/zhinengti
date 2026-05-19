@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考试倒计时</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">考试倒计时</h1>
+        <div class="exam-info">
+            <input type="text" id="examName" placeholder="输入考试名称" value="高考">
+            <input type="datetime-local" id="examTime" value="2026-06-07T09:00">
+            <button id="setBtn">设置倒计时</button>
+        </div>
+        <div class="countdown">
+            <div class="time-box">
+                <span class="time-number" id="days">00</span>
+                <span class="time-label">天</span>
+            </div>
+            <div class="time-box">
+                <span class="time-number" id="hours">00</span>
+                <span class="time-label">时</span>
+            </div>
+            <div class="time-box">
+                <span class="time-number" id="minutes">00</span>
+                <span class="time-label">分</span>
+            </div>
+            <div class="time-box">
+                <span class="time-number" id="seconds">00</span>
+                <span class="time-label">秒</span>
+            </div>
+        </div>
+        <div class="exam-name-display" id="examNameDisplay"></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
