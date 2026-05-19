@@ -8,6 +8,9 @@
 </head>
 <body>
     <div class="container">
+        <div class="toggle-container">
+            <div class="toggle-btn" id="toggleBtn"></div>
+        </div>
         <h1 class="title">考试倒计时</h1>
         <div class="exam-info">
             <input type="text" id="examName" placeholder="输入考试名称" value="高考">
@@ -15,22 +18,89 @@
             <button id="setBtn">设置倒计时</button>
         </div>
         <div class="countdown">
-            <div class="time-box">
-                <span class="time-number" id="days">00</span>
-                <span class="time-label">天</span>
+            <div class="flip-card-wrapper">
+                <div class="flip-card" id="flipDays">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-top">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-separator"></div>
+                        <div class="flip-card-bottom">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-back-top">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-back-bottom">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                    </div>
+                    <div class="flip-card-label">天</div>
+                </div>
             </div>
-            <div class="time-box">
-                <span class="time-number" id="hours">00</span>
-                <span class="time-label">时</span>
+            <div class="flip-card-wrapper">
+                <div class="flip-card" id="flipHours">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-top">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-separator"></div>
+                        <div class="flip-card-bottom">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-back-top">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-back-bottom">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                    </div>
+                    <div class="flip-card-label">时</div>
+                </div>
             </div>
-            <div class="time-box">
-                <span class="time-number" id="minutes">00</span>
-                <span class="time-label">分</span>
+            <div class="flip-card-wrapper">
+                <div class="flip-card" id="flipMinutes">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-top">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-separator"></div>
+                        <div class="flip-card-bottom">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-back-top">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-back-bottom">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                    </div>
+                    <div class="flip-card-label">分</div>
+                </div>
             </div>
-            <div class="time-box">
-                <span class="time-number" id="seconds">00</span>
-                <span class="time-label">秒</span>
+            <div class="flip-card-wrapper">
+                <div class="flip-card" id="flipSeconds">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-top">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-separator"></div>
+                        <div class="flip-card-bottom">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-back-top">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                        <div class="flip-card-back-bottom">
+                            <span class="flip-card-number">00</span>
+                        </div>
+                    </div>
+                    <div class="flip-card-label">秒</div>
+                </div>
             </div>
+        </div>
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
         </div>
         <div class="exam-name-display" id="examNameDisplay"></div>
     </div>

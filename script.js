@@ -1,26 +1,29 @@
 let countdownInterval = null;
 let previousTimeValues = { days: 0, hours: 0, minutes: 0, seconds: 0 };
 
-function animateNumber(element, newValue) {
-    const currentValue = parseInt(element.textContent) || 0;
-    const difference = newValue - currentValue;
-    const duration = 300;
-    const startTime = Date.now();
+function flipCard(cardId, newValue) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
     
-    function update() {
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const easeProgress = 1 - Math.pow(1 - progress, 3);
-        const current = Math.round(currentValue + difference * easeProgress);
-        
-        element.textContent = String(current).padStart(2, '0');
-        
-        if (progress < 1) {
-            requestAnimationFrame(update);
-        }
-    }
+    const top = card.querySelector('.flip-card-top .flip-card-number');
+    const bottom = card.querySelector('.flip-card-bottom .flip-card-number');
+    const backTop = card.querySelector('.flip-card-back-top .flip-card-number');
+    const backBottom = card.querySelector('.flip-card-back-bottom .flip-card-number');
     
-    requestAnimationFrame(update);
+    const currentValue = parseInt(top.textContent) || 0;
+    
+    if (currentValue === newValue) return;
+    
+    backTop.textContent = String(newValue).padStart(2, '0');
+    backBottom.textContent = String(newValue).padStart(2, '0');
+    
+    card.classList.add('flipping');
+    
+    setTimeout(() => {
+        top.textContent = String(newValue).padStart(2, '0');
+        bottom.textContent = String(newValue).padStart(2, '0');
+        card.classList.remove('flipping');
+    }, 600);
 }
 
 function updateCountdown(targetDate) {
@@ -29,10 +32,10 @@ function updateCountdown(targetDate) {
 
     if (distance <= 0) {
         clearInterval(countdownInterval);
-        animateNumber(document.getElementById('days'), 0);
-        animateNumber(document.getElementById('hours'), 0);
-        animateNumber(document.getElementById('minutes'), 0);
-        animateNumber(document.getElementById('seconds'), 0);
+        flipCard('flipDays', 0);
+        flipCard('flipHours', 0);
+        flipCard('flipMinutes', 0);
+        flipCard('flipSeconds', 0);
         document.getElementById('examNameDisplay').textContent = '考试已开始！';
         document.getElementById('examNameDisplay').style.color = '#e74c3c';
         triggerNotification('考试开始提醒', '您设置的考试已经开始！');
@@ -44,18 +47,18 @@ function updateCountdown(targetDate) {
     const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
     const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-    const timeElements = {
-        days: document.getElementById('days'),
-        hours: document.getElementById('hours'),
-        minutes: document.getElementById('minutes'),
-        seconds: document.getElementById('seconds')
+    const cardIds = {
+        days: 'flipDays',
+        hours: 'flipHours',
+        minutes: 'flipMinutes',
+        seconds: 'flipSeconds'
     };
 
     const newValues = { days, hours, minutes, seconds };
 
     for (const key of ['days', 'hours', 'minutes', 'seconds']) {
         if (newValues[key] !== previousTimeValues[key]) {
-            animateNumber(timeElements[key], newValues[key]);
+            flipCard(cardIds[key], newValues[key]);
             previousTimeValues[key] = newValues[key];
         }
     }
@@ -83,8 +86,8 @@ function requestNotificationPermission() {
     }
 }
 
-function saveSettings(examName, examTime) {
-    const settings = { examName, examTime };
+function saveSettings(examName, examTime, isDarkMode) {
+    const settings = { examName, examTime, isDarkMode };
     localStorage.setItem('examCountdownSettings', JSON.stringify(settings));
 }
 
@@ -97,6 +100,29 @@ function loadSettings() {
         return settings;
     }
     return null;
+}
+
+function toggleDarkMode() {
+    const body = document.body;
+    const toggleBtn = document.getElementById('toggleBtn');
+    const isDarkMode = body.classList.toggle('dark');
+    toggleBtn.classList.toggle('dark');
+    saveSettings(
+        document.getElementById('examName').value,
+        document.getElementById('examTime').value,
+        isDarkMode
+    );
+}
+
+function initDarkMode() {
+    const savedSettings = loadSettings();
+    const body = document.body;
+    const toggleBtn = document.getElementById('toggleBtn');
+    
+    if (savedSettings?.isDarkMode) {
+        body.classList.add('dark');
+        toggleBtn.classList.add('dark');
+    }
 }
 
 document.getElementById('setBtn').addEventListener('click', function() {
@@ -116,14 +142,15 @@ document.getElementById('setBtn').addEventListener('click', function() {
         return;
     }
 
-    saveSettings(examName, examTime);
+    const isDarkMode = document.body.classList.contains('dark');
+    saveSettings(examName, examTime, isDarkMode);
 
     if (countdownInterval) {
         clearInterval(countdownInterval);
     }
 
     previousTimeValues = { days: 0, hours: 0, minutes: 0, seconds: 0 };
-    document.getElementById('examNameDisplay').style.color = '#555';
+    document.getElementById('examNameDisplay').style.color = '';
     
     const initialDistance = targetDate - now;
     const totalDistance = initialDistance;
@@ -135,17 +162,15 @@ document.getElementById('setBtn').addEventListener('click', function() {
     }, 1000);
 
     document.getElementById('examNameDisplay').textContent = `距离${examName}还有:`;
-    
-    if (!document.getElementById('progressBar')) {
-        const progressContainer = document.createElement('div');
-        progressContainer.className = 'progress-container';
-        progressContainer.innerHTML = '<div class="progress-bar" id="progressBar"></div>';
-        document.querySelector('.container').insertBefore(progressContainer, document.querySelector('.exam-name-display'));
-    }
+    document.getElementById('progressContainer').style.display = 'block';
 });
+
+document.getElementById('toggleBtn').addEventListener('click', toggleDarkMode);
 
 document.addEventListener('DOMContentLoaded', function() {
     requestNotificationPermission();
+    initDarkMode();
+    
     const savedSettings = loadSettings();
     
     const examName = document.getElementById('examName').value || savedSettings?.examName || '考试';
@@ -161,11 +186,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 updateCountdown(targetDate);
             }, 1000);
             document.getElementById('examNameDisplay').textContent = `距离${examName}还有:`;
-            
-            const progressContainer = document.createElement('div');
-            progressContainer.className = 'progress-container';
-            progressContainer.innerHTML = '<div class="progress-bar" id="progressBar"></div>';
-            document.querySelector('.container').insertBefore(progressContainer, document.querySelector('.exam-name-display'));
+            document.getElementById('progressContainer').style.display = 'block';
         }
     }
 });
